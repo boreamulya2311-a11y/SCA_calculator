@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modern Calculator</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #141e30, #243b55);
+    transition: 0.3s;
+}
+
+body.light {
+    background: linear-gradient(135deg, #dbeafe, #c4b5fd);
+}
+
+.container {
+    width: 100%;
+    max-width: 390px;
+}
+
+.calculator {
+    background: #1e293b;
+    padding: 25px;
+    border-radius: 25px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+    transition: 0.3s;
+}
+
+body.light .calculator {
+    background: #ffffff;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    color: white;
+}
+
+body.light .header {
+    color: #1e293b;
+}
+
+.header h2 {
+    font-size: 22px;
+}
+
+.header button {
+    border: none;
+    background: #334155;
+    color: white;
+    padding: 10px;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+body.light .header button {
+    background: #e2e8f0;
+    color: #1e293b;
+}
+
+.display {
+    background: #0f172a;
+    border-radius: 15px;
+    padding: 20px;
+    margin-bottom: 20px;
+    text-align: right;
+    min-height: 110px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+}
+
+body.light .display {
+    background: #f1f5f9;
+}
+
+#previous {
+    color: #94a3b8;
+    font-size: 15px;
+    min-height: 20px;
+}
+
+#result {
+    color: white;
+    font-size: 36px;
+    font-weight: bold;
+    overflow-wrap: anywhere;
+}
+
+body.light #result {
+    color: #1e293b;
+}
+
+.error {
+    color: #fb7185 !important;
+    font-size: 22px !important;
+}
+
+.buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+}
+
+button {
+    border: none;
+    outline: none;
+    cursor: pointer;
+    font-size: 20px;
+    font-weight: bold;
+    height: 65px;
+    border-radius: 15px;
+    background: #334155;
+    color: white;
+    transition: 0.2s;
+}
+
+body.light .buttons button {
+    background: #e2e8f0;
+    color: #1e293b;
+}
+
+.buttons button:hover {
+    transform: translateY(-3px);
+    filter: brightness(1.2);
+}
+
+.buttons button:active {
+    transform: scale(0.94);
+}
+
+.operator {
+    background: #2563eb !important;
+    color: white !important;
+}
+
+.special {
+    background: #475569 !important;
+    color: white !important;
+}
+
+.equal {
+    background: linear-gradient(135deg, #06b6d4, #2563eb) !important;
+    color: white !important;
+    grid-column: span 2;
+}
+
+.zero {
+    grid-column: span 2;
+}
+
+.history {
+    margin-top: 20px;
+    color: white;
+}
+
+body.light .history {
+    color: #1e293b;
+}
+
+.history-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.history-header button {
+    height: auto;
+    padding: 7px 12px;
+    font-size: 12px;
+    background: #475569;
+}
+
+#historyList {
+    max-height: 110px;
+    overflow-y: auto;
+    list-style: none;
+}
+
+#historyList li {
+    background: rgba(148,163,184,0.15);
+    padding: 9px;
+    border-radius: 8px;
+    margin-bottom: 6px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.footer {
+    text-align: center;
+    color: #94a3b8;
+    font-size: 12px;
+    margin-top: 18px;
+}
+
+@media(max-width: 400px) {
+    .calculator {
+        padding: 17px;
+    }
+
+    button {
+        height: 58px;
+        font-size: 18px;
+    }
+
+    #result {
+        font-size: 30px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="calculator">
+
+    <div class="header">
+        <h2>Calculator</h2>
+        <button onclick="toggleTheme()" aria-label="Toggle theme">🌙 / ☀️</button>
+    </div>
+
+    <div class="display">
+        <div id="previous"></div>
+        <div id="result" aria-live="polite">0</div>
+    </div>
+
+    <div class="buttons">
+
+        <button class="special" onclick="clearAll()">AC</button>
+        <button class="special" onclick="deleteLast()">DEL</button>
+        <button class="special" onclick="percentage()">%</button>
+        <button class="operator" onclick="chooseOperator('/')">÷</button>
+
+        <button onclick="appendNumber('7')">7</button>
+        <button onclick="appendNumber('8')">8</button>
+        <button onclick="appendNumber('9')">9</button>
+        <button class="operator" onclick="chooseOperator('*')">×</button>
+
+        <button onclick="appendNumber('4')">4</button>
+        <button onclick="appendNumber('5')">5</button>
+        <button onclick="appendNumber('6')">6</button>
+        <button class="operator" onclick="chooseOperator('-')">−</button>
+
+        <button onclick="appendNumber('1')">1</button>
+        <button onclick="appendNumber('2')">2</button>
+        <button onclick="appendNumber('3')">3</button>
+        <button class="operator" onclick="chooseOperator('+')">+</button>
+
+        <button class="special" onclick="toggleSign()">+/-</button>
+        <button onclick="appendNumber('0')">0</button>
+        <button onclick="appendNumber('.')">.</button>
+        <button class="equal" onclick="calculate()">=</button>
+
+    </div>
+
+    <div class="history">
+        <div class="history-header">
+            <h3>History</h3>
+            <button onclick="clearHistory()">Clear History</button>
+        </div>
+        <ul id="historyList"></ul>
+    </div>
+
+    <div class="footer">
+        Modern Calculator | HTML CSS JavaScript
+    </div>
+
+</div>
+</div>
+
+<script>
+// Calculator state
+let current = '0';
+let previous = '';
+let operator = null;
+let shouldReset = false;
+let history = [];
+
+const resultDisplay = document.getElementById('result');
+const previousDisplay = document.getElementById('previous');
+
+// Update calculator display
+function updateDisplay() {
+    resultDisplay.textContent = current;
+    resultDisplay.classList.remove('error');
+    previousDisplay.textContent =
+        operator ? `${previous} ${operator}` : '';
+}
+
+// Show error
+function showError(message) {
+    current = message;
+    resultDisplay.textContent = message;
+    resultDisplay.classList.add('error');
+    previousDisplay.textContent = '';
+    operator = null;
+    previous = '';
+    shouldReset = true;
+}
+
+// Add number
+function appendNumber(number) {
+    if (shouldReset) {
+        current = '0';
+        shouldReset = false;
+    }
+
+    if (current === 'Error') return;
+
+    if (number === '.' && current.includes('.')) return;
+
+    if (current === '0' && number !== '.') {
+        current = number;
+    } else if (current.length < 15) {
+        current += number;
+    }
+
+    updateDisplay();
+}
+
+// Select operator
+function chooseOperator(op) {
+    if (current === 'Error') return;
+
+    if (operator && !shouldReset) {
+        calculate();
+        if (current === 'Error') return;
+    }
+
+    previous = current;
+    operator = op;
+    shouldReset = true;
+    updateDisplay();
+}
+
+// Calculate result safely
+function calculate() {
+    if (!operator || current === 'Error') return;
+
+    const a = Number(previous);
+    const b = Number(current);
+    let answer;
+
+    if (!Number.isFinite(a) || !Number.isFinite(b)) {
+        showError('Invalid input');
+        return;
+    }
+
+    switch (operator) {
+        case '+': answer = a + b; break;
+        case '-': answer = a - b; break;
+        case '*': answer = a * b; break;
+        case '/':
+            if (b === 0) {
+                showError('Cannot divide by 0');
+                return;
+            }
+            answer = a / b;
+            break;
+    }
+
+    if (!Number.isFinite(answer)) {
+        showError('Invalid result');
+        return;
+    }
+
+    const expression = `${previous} ${operator} ${current}`;
+
+    // Avoid floating-point display errors
+    answer = Number(answer.toPrecision(12));
+
+    current = String(answer);
+
+    addHistory(`${expression} = ${current}`);
+
+    previous = '';
+    operator = null;
+    shouldReset = true;
+
+    updateDisplay();
+}
+
+// Percentage
+function percentage() {
+    if (current === 'Error') return;
+
+    current = String(Number(current) / 100);
+    updateDisplay();
+}
+
+// Positive / Negative
+function toggleSign() {
+    if (current === 'Error' || Number(current) === 0) return;
+
+    current = String(-Number(current));
+    updateDisplay();
+}
+
+// Clear all
+function clearAll() {
+    current = '0';
+    previous = '';
+    operator = null;
+    shouldReset = false;
+    updateDisplay();
+}
+
+// Delete last digit
+function deleteLast() {
+    if (shouldReset || current === 'Error') {
+        current = '0';
+        shouldReset = false;
+    } else {
+        current = current.length > 1
+            ? current.slice(0, -1)
+            : '0';
+
+        if (current === '-') current = '0';
+    }
+
+    updateDisplay();
+}
+
+// Add calculation history
+function addHistory(entry) {
+    history.unshift(entry);
+    history = history.slice(0, 10);
+    renderHistory();
+}
+
+// Display history
+function renderHistory() {
+    const list = document.getElementById('historyList');
+    list.innerHTML = '';
+
+    history.forEach(item => {
+        const li = document.createElement('li');
+        li.textContent = item;
+        list.appendChild(li);
+    });
+}
+
+// Clear history
+function clearHistory() {
+    history = [];
+    renderHistory();
+}
+
+// Toggle dark/light theme
+function toggleTheme() {
+    document.body.classList.toggle('light');
+}
+
+// Keyboard support
+document.addEventListener('keydown', function(event) {
+    const key = event.key;
+
+    if (/^[0-9]$/.test(key)) {
+        appendNumber(key);
+    } else if (key === '.') {
+        appendNumber('.');
+    } else if (['+', '-', '*', '/'].includes(key)) {
+        chooseOperator(key);
+    } else if (key === 'Enter' || key === '=') {
+        event.preventDefault();
+        calculate();
+    } else if (key === 'Backspace') {
+        deleteLast();
+    } else if (key === 'Escape') {
+        clearAll();
+    } else if (key === '%') {
+        percentage();
+    }
+});
+
+// Initial display
+updateDisplay();
+</script>
+
+</body>
+</html>
